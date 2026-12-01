@@ -152,3 +152,19 @@ fn taking_the_lock_keeps_git_locks_from_this_boot() {
     assert!(lock.cleared.is_empty(), "{:?}", lock.cleared);
     assert!(live.exists(), "a detached git gc may still hold it");
 }
+
+#[test]
+fn lock_within_waits_for_the_running_snapshot_and_gives_up_after_the_limit() {
+    let (_t, r) = repo();
+    let held = r.lock().unwrap_or_else(|e| unreachable!("{e}"));
+    assert!(matches!(
+        r.lock_within(std::time::Duration::from_millis(50)),
+        Err(StoreError::Locked)
+    ));
+    let release = std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        drop(held);
+    });
+    assert!(r.lock_within(std::time::Duration::from_secs(10)).is_ok());
+    release.join().ok();
+}
