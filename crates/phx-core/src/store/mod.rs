@@ -8,7 +8,7 @@ mod tests;
 use std::fs::{self, File};
 use std::io::{self, BufRead, BufReader};
 use std::path::{Path, PathBuf};
-use std::time::{Duration, SystemTime};
+use std::time::{Duration, Instant, SystemTime};
 
 use crate::sys::{self, CmdError};
 
@@ -132,6 +132,23 @@ impl Repo {
             }),
             Err(fs::TryLockError::WouldBlock) => Err(StoreError::Locked),
             Err(fs::TryLockError::Error(e)) => Err(e.into()),
+        }
+    }
+
+    /// [`Repo::lock`], retrying until `wait` has passed, so a run that starts while another
+    /// is finishing (the post-update hook during the timer's run, F-035) still gets its turn.
+    ///
+    /// # Errors
+    /// [`StoreError::Locked`] when another run still holds it after `wait`.
+    pub fn lock_within(&self, wait: Duration) -> Result<Lock, StoreError> {
+        let deadline = Instant::now() + wait;
+        loop {
+            match self.lock() {
+                Err(StoreError::Locked) if Instant::now() < deadline => {
+                    std::thread::sleep(Duration::from_millis(100));
+                }
+                r => return r,
+            }
         }
     }
 }

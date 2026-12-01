@@ -1,11 +1,15 @@
 use std::fs;
+use std::time::Duration;
 
 use phx_contract::{Item, Manifest, Rules};
 
 use super::{App, AppError, rfc3339_now};
 use crate::category::{self, Env, read_json, write_json};
-use crate::store::Snapshot;
+use crate::store::{Snapshot, StoreError};
 use crate::sys;
+
+/// How long a snapshot waits for a running one; a full snapshot takes about a minute.
+const LOCK_WAIT: Duration = Duration::from_secs(10 * 60);
 
 impl App<'_> {
     fn manifest_for_machine() -> Manifest {
@@ -34,7 +38,16 @@ impl App<'_> {
         if !self.repo.exists() {
             return Err(AppError::NotInitialised);
         }
-        let lock = self.repo.lock()?;
+        let lock = match self.repo.lock() {
+            Err(StoreError::Locked) => {
+                (self.log)(
+                    "info",
+                    "another snapshot is running; waiting for it to finish",
+                );
+                self.repo.lock_within(LOCK_WAIT)?
+            }
+            r => r?,
+        };
         for f in &lock.cleared {
             (self.log)(
                 "warn",

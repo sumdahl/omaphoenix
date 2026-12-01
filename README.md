@@ -111,6 +111,10 @@ Rust 1.95 (`rust-toolchain.toml`). How the codebase is held together: [RUST.md](
 
 ## Changelog
 
+### Unreleased
+
+- **The snapshot after `omarchy update` no longer gives up when the daily one is running.** It waits for the running snapshot to finish, then takes its own, so the updated system is captured ([F-035](docs/findings/F-035-update-hook-snapshot-gives-up-on-lock.md)).
+
 ### v0.1.2 (2026-10-29)
 
 - **The installer checks your backups really leave the machine.** It now says where snapshots go (`already backing up to <your repo>`). If the snapshot repo has no GitHub remote, so snapshots only live on this laptop, it says so and offers to connect a private GitHub repo and push to it ([F-034](docs/findings/F-034-installer-trusts-local-only-repo.md)). Nothing else changed.
