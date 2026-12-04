@@ -111,6 +111,10 @@ Rust 1.95 (`rust-toolchain.toml`). How the codebase is held together: [RUST.md](
 
 ## Changelog
 
+### Unreleased
+
+- **The snapshot after `omarchy update` now includes the mise tools and AUR packages it updated.** Omarchy runs update hooks before those steps, so the snapshot is now queued until the whole update has finished ([F-036](docs/findings/F-036-update-hook-snapshots-before-mise-and-aur.md)).
+
 ### v0.1.2 (2026-10-29)
 
 - **The installer checks your backups really leave the machine.** It now says where snapshots go (`already backing up to <your repo>`). If the snapshot repo has no GitHub remote, so snapshots only live on this laptop, it says so and offers to connect a private GitHub repo and push to it ([F-034](docs/findings/F-034-installer-trusts-local-only-repo.md)). Nothing else changed.

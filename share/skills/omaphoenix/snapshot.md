@@ -49,7 +49,9 @@ edits last only until the next save.
 | `omaphoenix timer status` | Current state and next run |
 
 The timer runs at the lowest CPU and I/O priority. With it on, Omarchy hooks also snapshot after
-`omarchy update` and check backup health at login. Ask before changing the schedule.
+`omarchy update` and check backup health at login. The post-update snapshot waits until the whole
+update (mise tools and AUR packages too) has finished; its output is in
+`journalctl --user -u omaphoenix-after-update`. Ask before changing the schedule.
 
 ## Notifications
 
