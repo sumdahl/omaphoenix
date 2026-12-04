@@ -44,6 +44,9 @@ How this project came to be and where its decisions live: the integration of Oma
 | 13 | [13-migration.md](13-migration.md) | Moving from the Go and Bash/Python versions: what carries over, what changes, going back |
 | 14 | [14-vm-restore-test.md](14-vm-restore-test.md) | Full restore on a fresh Omarchy VM: the plan to build the test and the scenarios that prove it (T1–T12) |
 | 15 | [15-tui-coverage.md](15-tui-coverage.md) | Every feature, and whether the terminal app covers it; the gaps to close |
+| 16 | [16-protect-your-work.md](16-protect-your-work.md) | Spec: find work that exists only on this machine, and commit and push it with one confirmation |
+| 17 | [17-ui-ux.md](17-ui-ux.md) | Spec: colour, layout and wording for the CLI and the terminal app |
+| 18 | [18-agent-support.md](18-agent-support.md) | Spec: the JSON and plan-then-confirm contract that lets AI agents drive OmaPhoenix |
 | — | [findings/](findings/README.md) | **Bugs and testing findings**, one file each: how to reproduce, cause, workaround, fix and its test |
 | — | [RUST.md](../RUST.md) | **Engineering standards for the Rust codebase:** safe, idiomatic, modern; lints, errors, testing, deps, release |
 | — | [DESIGN.md](../DESIGN.md) | **Single source of truth for UI/UX:** feel, voice, theme tokens from Omarchy, spring physics, keymap, consent patterns, definition of done |

@@ -1,6 +1,6 @@
 # ADR-0019: The desktop stack is Slint
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0028
 - **Date:** 2026-10-10
 - **Decided by:** Sumiran Dahal ("Slint, if memory usage is low"). Answers Q9 (#11).
 

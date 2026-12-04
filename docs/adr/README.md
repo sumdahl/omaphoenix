@@ -10,7 +10,7 @@ One file per decision. Records are never edited after acceptance, only **superse
 | [0004](0004-the-audit-never-applies-fixes-on-its-own.md) | The audit never applies fixes on its own | Accepted |
 | [0005](0005-no-go-wails-desktop-app.md) | No Go/Wails desktop app | Accepted |
 | [0006](0006-design-md-is-the-ui-ux-source-of-truth.md) | DESIGN.md is the UI/UX source of truth | Accepted |
-| [0007](0007-both-a-desktop-app-and-a-tui.md) | Both a desktop app and a TUI | Accepted |
+| [0007](0007-both-a-desktop-app-and-a-tui.md) | Both a desktop app and a TUI | Superseded by 0028 |
 | [0008](0008-slow-downloads-never-block-a-restore.md) | Slow downloads never block a restore | Accepted |
 | [0009](0009-rust-md-engineering-standards.md) | RUST.md engineering standards | Accepted |
 | [0010](0010-finish-then-freeze-the-go-omaphoenix.md) | Finish, then freeze the Go OmaPhoenix | Accepted |
@@ -22,12 +22,13 @@ One file per decision. Records are never edited after acceptance, only **superse
 | [0016](0016-finding-contract-v1-adopted.md) | Finding contract v1 adopted as proposed | Accepted |
 | [0017](0017-memory-budgets-are-binding.md) | Memory budgets are binding | Accepted |
 | [0018](0018-one-engine-crate.md) | One engine crate, modules per Go package | Accepted |
-| [0019](0019-the-desktop-stack-is-slint.md) | The desktop stack is Slint (memory-gated) | Accepted |
-| [0020](0020-slint-under-its-royalty-free-license.md) | Slint under its Royalty-free license | Accepted |
+| [0019](0019-the-desktop-stack-is-slint.md) | The desktop stack is Slint (memory-gated) | Superseded by 0028 |
+| [0020](0020-slint-under-its-royalty-free-license.md) | Slint under its Royalty-free license | Superseded by 0028 |
 | [0021](0021-gate-excludes-failures-and-warns-on-warnings.md) | The gate excludes failures and warns on warnings | Accepted |
 | [0022](0022-the-repo-stays-private.md) | The repo stays private | Superseded by 0024 |
 | [0023](0023-handover-after-the-migration.md) | Handover after the migration is finished | Superseded by 0024 |
 | [0024](0024-security-audit-folds-in-and-the-repo-goes-public.md) | Security Audit folds into OmaPhoenix, and the repo goes public | Accepted |
-| [0025](0025-terminal-first.md) | The terminal app first; the desktop apps are frozen | Proposed |
+| [0025](0025-terminal-first.md) | The terminal app first; the desktop apps are frozen | Accepted |
 | [0026](0026-mit-only.md) | MIT only | Accepted |
 | [0027](0027-publish-on-crates-io.md) | Publish on crates.io as omaphoenix-* | Accepted |
+| [0028](0028-cli-and-tui-only.md) | CLI and terminal app only; the desktop apps are removed now | Accepted |

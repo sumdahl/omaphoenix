@@ -1,6 +1,6 @@
 # ADR-0025: The terminal app first; the desktop apps are frozen
 
-- **Status:** Proposed (needs Manish's OK for step 2)
+- **Status:** Accepted (step 3 moved up to v0.2 by ADR-0028)
 - **Date:** 2026-10-28
 - **Decided by:** Sumiran Dahal
 

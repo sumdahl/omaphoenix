@@ -1,6 +1,6 @@
 # ADR-0020: Slint under its Royalty-free license
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0028
 - **Date:** 2026-10-10
 - **Decided by:** Sumiran Dahal ("yes we can"). Answers Q10.
 
