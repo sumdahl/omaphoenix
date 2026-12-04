@@ -1,6 +1,6 @@
 # ADR-0007: Both a desktop app and a TUI
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR-0028
 - **Date:** 2026-10-09
 - **Decided by:** Sumiran
 
