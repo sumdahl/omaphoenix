@@ -6,6 +6,8 @@ use std::path::{Path, PathBuf};
 use crate::sys;
 
 const UNIT: &str = "omaphoenix-snapshot";
+/// The transient unit that snapshots once an Omarchy update has finished.
+const AFTER_UPDATE: &str = "omaphoenix-after-update";
 
 /// Accepted interval names and their `OnCalendar` specs.
 pub const INTERVALS: &[(&str, &str)] = &[
@@ -116,15 +118,52 @@ pub fn units(binary: &str, interval: &str) -> Result<(String, String), String> {
     Ok((service, timer))
 }
 
+const UPDATE_HOOK: &str = "post-update.d/90-omaphoenix-snapshot";
+
+/// The post-update hook. Omarchy runs post-update hooks before updating mise tools and AUR
+/// packages (F-036), so the hook queues the snapshot in a transient user unit that waits for
+/// the update's lock to be released. A unit, not `&`: a child of the hook would inherit the
+/// update's open lock and wait on itself. Without a user systemd, it snapshots at once.
+fn update_hook(bin: &str) -> String {
+    let bin = quote(bin);
+    format!(
+        "# Added by omaphoenix: snapshot the updated system once the whole update (mise and AUR too) has finished.\n\
+         if systemctl --user -q is-active {AFTER_UPDATE} ||\n\
+         \x20 systemd-run --user -q --collect --unit={AFTER_UPDATE} -p Nice=19 -p IOSchedulingClass=idle \\\n\
+         \x20   -- flock -w 7200 \"${{XDG_RUNTIME_DIR:-/tmp}}/omarchy-update.lock\" {bin} snapshot; then\n\
+         \x20 echo \"omaphoenix: snapshot queued for when the update finishes\"\n\
+         else\n\
+         \x20 {bin} snapshot\n\
+         fi\n"
+    )
+}
+
+/// The post-update hook omaphoenix 0.1.x wrote: it snapshotted mid-update.
+fn old_update_hook(bin: &str) -> String {
+    format!(
+        "# Added by omaphoenix: snapshot the updated system.\n{} snapshot\n",
+        quote(bin)
+    )
+}
+
+/// Replaces a post-update hook an older omaphoenix wrote for `bin` with the current one;
+/// a hook the user edited is left alone. Called on every snapshot, so upgrades need no step.
+pub fn refresh_update_hook(bin: &str) {
+    if let Some(d) = hooks_dir() {
+        refresh_update_hook_in(&d, bin);
+    }
+}
+
+fn refresh_update_hook_in(hooks: &Path, bin: &str) {
+    let f = hooks.join(UPDATE_HOOK);
+    if fs::read_to_string(&f).is_ok_and(|t| t == old_update_hook(bin)) {
+        let _ = fs::write(f, update_hook(bin));
+    }
+}
+
 fn hooks(bin: &str) -> [(&'static str, String); 2] {
     [
-        (
-            "post-update.d/90-omaphoenix-snapshot",
-            format!(
-                "# Added by omaphoenix: snapshot the updated system.\n{} snapshot\n",
-                quote(bin)
-            ),
-        ),
+        (UPDATE_HOOK, update_hook(bin)),
         (
             "post-boot.d/90-omaphoenix-health",
             format!(
@@ -246,8 +285,7 @@ pub fn status() -> String {
     ) {
         Ok(out) if !out.is_empty() => {
             let mut s = format!("timer on: {out}");
-            if hooks_dir().is_some_and(|d| d.join("post-update.d/90-omaphoenix-snapshot").exists())
-            {
+            if hooks_dir().is_some_and(|d| d.join(UPDATE_HOOK).exists()) {
                 s.push_str("\nalso snapshots after every omarchy update, and checks backup health at login");
             }
             s
@@ -280,5 +318,38 @@ mod tests {
         assert!(super::units("x", "2m").is_err());
         assert_eq!(super::interval_names(), "15m, 1h, 30m, 6h, daily");
         assert_eq!(super::quote("/a b/\"x\""), "\"/a b/\\\"x\\\"\"");
+    }
+
+    #[test]
+    fn the_update_hook_waits_for_the_whole_update_and_falls_back_to_a_direct_snapshot() {
+        let h = super::update_hook("/home/me/.local/bin/omaphoenix");
+        let want = "# Added by omaphoenix: snapshot the updated system once the whole update (mise and AUR too) has finished.
+if systemctl --user -q is-active omaphoenix-after-update ||
+  systemd-run --user -q --collect --unit=omaphoenix-after-update -p Nice=19 -p IOSchedulingClass=idle \\
+    -- flock -w 7200 \"${XDG_RUNTIME_DIR:-/tmp}/omarchy-update.lock\" \"/home/me/.local/bin/omaphoenix\" snapshot; then
+  echo \"omaphoenix: snapshot queued for when the update finishes\"
+else
+  \"/home/me/.local/bin/omaphoenix\" snapshot
+fi
+";
+        assert_eq!(h, want);
+    }
+
+    #[test]
+    fn an_upgrade_rewrites_the_old_update_hook_but_not_one_the_user_edited() {
+        let t = tempfile::tempdir().unwrap_or_else(|e| unreachable!("{e}"));
+        let bin = "/home/me/.local/bin/omaphoenix";
+        let f = t.path().join(super::UPDATE_HOOK);
+        std::fs::create_dir_all(f.parent().unwrap_or(t.path())).ok();
+        let read = || std::fs::read_to_string(&f).unwrap_or_default();
+
+        std::fs::write(&f, super::old_update_hook(bin)).ok();
+        super::refresh_update_hook_in(t.path(), bin);
+        assert_eq!(read(), super::update_hook(bin));
+
+        let edited = format!("{}notify-send done\n", super::old_update_hook(bin));
+        std::fs::write(&f, &edited).ok();
+        super::refresh_update_hook_in(t.path(), bin);
+        assert_eq!(read(), edited);
     }
 }

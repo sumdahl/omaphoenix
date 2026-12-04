@@ -3,6 +3,10 @@ use phx_core::App;
 use crate::out::{log, notify, say};
 
 pub fn run(app: &App<'_>) -> Result<(), String> {
+    // Upgrades from 0.1.x: the old post-update hook snapshotted before mise and AUR updates (F-036).
+    if let Ok(exe) = std::env::current_exe().and_then(std::fs::canonicalize) {
+        phx_core::schedule::refresh_update_hook(&exe.to_string_lossy());
+    }
     match app.snapshot() {
         Ok(None) => say("no changes since the last snapshot"),
         Ok(Some(s)) => say(&format!("✓ snapshot {}  {}", s.id, s.time)),
